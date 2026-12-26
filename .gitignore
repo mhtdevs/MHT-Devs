@@ -1,0 +1,21 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+.vite/
+
+# Environment & secrets (NEVER commit)
+.env
+.env.local
+.env.production
+*.env
+
+# Local SQLite database files
+*.db
+*.db-shm
+*.db-wal
+backend/data/
+
+# Logs
+*.log
+npm-debug.log*
