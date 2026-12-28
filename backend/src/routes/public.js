@@ -17,10 +17,12 @@ const bookingLimiter = rateLimit({
 
 const bookingSchema = z.object({
   client_name: z.string().trim().min(2).max(120),
-  contact: z.string().trim().min(4).max(160),
+  email: z.string().trim().email().max(160).optional(),
+  phone: z.string().trim().min(6).max(40).optional(),
+  contact: z.string().trim().min(4).max(200).optional(),
   company: z.string().trim().max(120).optional().default(''),
   service_type: z.string().trim().min(2).max(100),
-  budget_range: z.string().trim().max(80).optional().default('Not specified'),
+  budget_range: z.string().trim().max(100).optional().default('Not specified'),
   timeline: z.string().trim().max(80).optional().default('Flexible'),
   project_details: z.string().trim().min(5).max(3000),
 });
@@ -52,13 +54,22 @@ router.get('/stream', (req, res) => {
 router.post('/bookings', bookingLimiter, async (req, res) => {
   const parsed = bookingSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: 'Please fill in your name, contact, service, and project details.' });
+    return res.status(400).json({ error: 'Please fill in your name, valid email, WhatsApp/phone number, service, and project details.' });
   }
 
   const d = parsed.data;
+  const combinedContact =
+    d.email && d.phone
+      ? `${sanitizeText(d.email)} | ${sanitizeText(d.phone)}`
+      : sanitizeText(d.contact || d.email || d.phone || '');
+
+  if (!combinedContact) {
+    return res.status(400).json({ error: 'Please provide both email and WhatsApp/phone number.' });
+  }
+
   const booking = await db.createBooking({
     client_name: sanitizeText(d.client_name),
-    contact: sanitizeText(d.contact),
+    contact: combinedContact,
     company: sanitizeText(d.company),
     service_type: sanitizeText(d.service_type),
     budget_range: sanitizeText(d.budget_range),

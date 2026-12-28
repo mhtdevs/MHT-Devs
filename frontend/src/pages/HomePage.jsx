@@ -25,10 +25,22 @@ const DEFAULT_BRAND = {
   hero_subheadline:
     'MHT Devs designs and engineers flagship websites, mobile apps, luxury online stores, and custom business systems — from first wireframe to scalable launch.',
   whatsapp_number: '',
-  contact_email: 'hello@mhtdevs.com',
-  location: 'Pakistan • Serving Worldwide',
+  contact_email: 'mhtdevs787@gmail.com',
+  location: 'Hyderabad, Karachi • All Over Pakistan',
   availability_status: 'Accepting New Commissions',
+  timeline_options: ['1–2 Weeks', '2–4 Weeks', '1–2 Months', '2–4 Months', 'Flexible'],
 };
+
+const BUDGET_OPTIONS = [
+  'PKR 5,000 – 10,000',
+  'PKR 10,000 – 20,000',
+  'PKR 20,000 – 30,000',
+  'PKR 30,000 – 50,000',
+  'PKR 50,000 – 100,000',
+  'PKR 100,000 – 250,000',
+  'PKR 250,000+ (Enterprise)',
+  'Custom Budget',
+];
 
 export default function HomePage() {
   const [services, setServices] = useState([]);
@@ -42,11 +54,13 @@ export default function HomePage() {
   // Booking form state
   const [form, setForm] = useState({
     client_name: '',
-    contact: '',
+    email: '',
+    phone: '',
     company: '',
     service_type: 'Flagship Websites & 3D Web',
-    budget_range: '$1,500 – $5,000',
-    timeline: '2–6 Weeks',
+    budget_range: 'PKR 10,000 – 20,000',
+    custom_budget: '',
+    timeline: '2–4 Weeks',
     project_details: '',
   });
   const [submitting, setSubmitting] = useState(false);
@@ -59,7 +73,14 @@ export default function HomePage() {
       setProjects(data.projects || []);
       setTestimonials(data.testimonials || []);
       if (data.settings?.brand) {
-        setBrand((prev) => ({ ...prev, ...data.settings.brand }));
+        setBrand((prev) => ({
+          ...prev,
+          ...data.settings.brand,
+          timeline_options:
+            Array.isArray(data.settings.brand.timeline_options) && data.settings.brand.timeline_options.length > 0
+              ? data.settings.brand.timeline_options
+              : prev.timeline_options,
+        }));
       }
       if (data.services?.length > 0) {
         setForm((f) => ({
@@ -135,14 +156,28 @@ export default function HomePage() {
     setSubmitting(true);
     setSubmitStatus({ type: '', message: '', whatsappUrl: '' });
 
+    const finalBudget =
+      form.budget_range === 'Custom Budget'
+        ? form.custom_budget.trim() || 'Custom Budget'
+        : form.budget_range;
+
     try {
       await apiRequest('/api/public/bookings', {
         method: 'POST',
-        body: form,
+        body: {
+          client_name: form.client_name,
+          email: form.email,
+          phone: form.phone,
+          company: form.company,
+          service_type: form.service_type,
+          budget_range: finalBudget,
+          timeline: form.timeline,
+          project_details: form.project_details,
+        },
       });
 
       const waDigits = (brand.whatsapp_number || '').replace(/\D/g, '');
-      const waText = `Booking Inquiry for ${brand.company_name}\nName: ${form.client_name}\nContact: ${form.contact}\nCompany: ${form.company || '-'}\nService: ${form.service_type}\nBudget: ${form.budget_range}\nTimeline: ${form.timeline}\nDetails: ${form.project_details}`;
+      const waText = `Booking Inquiry for ${brand.company_name}\nName: ${form.client_name}\nEmail: ${form.email}\nWhatsApp/Phone: ${form.phone}\nCompany: ${form.company || '-'}\nService: ${form.service_type}\nBudget: ${finalBudget}\nTimeline: ${form.timeline}\nDetails: ${form.project_details}`;
       const whatsappUrl = waDigits
         ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`
         : '';
@@ -157,8 +192,10 @@ export default function HomePage() {
       setForm((prev) => ({
         ...prev,
         client_name: '',
-        contact: '',
+        email: '',
+        phone: '',
         company: '',
+        custom_budget: '',
         project_details: '',
       }));
     } catch (err) {
@@ -534,19 +571,6 @@ export default function HomePage() {
                     />
                   </label>
                   <label className="field-label">
-                    Email or WhatsApp *
-                    <input
-                      className="field-input"
-                      required
-                      value={form.contact}
-                      onChange={(e) => setForm({ ...form, contact: e.target.value })}
-                      placeholder="+92 300 0000000 or email"
-                    />
-                  </label>
-                </div>
-
-                <div className="form-row-2">
-                  <label className="field-label">
                     Company / Brand
                     <input
                       className="field-input"
@@ -555,6 +579,34 @@ export default function HomePage() {
                       placeholder="Optional"
                     />
                   </label>
+                </div>
+
+                <div className="form-row-2">
+                  <label className="field-label">
+                    Email Address *
+                    <input
+                      className="field-input"
+                      type="email"
+                      required
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      placeholder="you@example.com"
+                    />
+                  </label>
+                  <label className="field-label">
+                    WhatsApp / Phone Number *
+                    <input
+                      className="field-input"
+                      type="tel"
+                      required
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      placeholder="+92 300 0000000"
+                    />
+                  </label>
+                </div>
+
+                <div className="form-row-2">
                   <label className="field-label">
                     Service Required *
                     <select
@@ -567,24 +619,7 @@ export default function HomePage() {
                           {s.title}
                         </option>
                       ))}
-                      <option value="After-Launch Support">After-Launch Support</option>
                       <option value="Custom Software">Custom Software</option>
-                    </select>
-                  </label>
-                </div>
-
-                <div className="form-row-2">
-                  <label className="field-label">
-                    Estimated Budget
-                    <select
-                      className="field-input"
-                      value={form.budget_range}
-                      onChange={(e) => setForm({ ...form, budget_range: e.target.value })}
-                    >
-                      <option>$1,000 – $2,500</option>
-                      <option>$2,500 – $5,000</option>
-                      <option>$5,000 – $12,000</option>
-                      <option>$12,000+ Enterprise</option>
                     </select>
                   </label>
                   <label className="field-label">
@@ -594,12 +629,42 @@ export default function HomePage() {
                       value={form.timeline}
                       onChange={(e) => setForm({ ...form, timeline: e.target.value })}
                     >
-                      <option>2–4 Weeks</option>
-                      <option>1–2 Months</option>
-                      <option>2–4 Months</option>
-                      <option>Flexible</option>
+                      {(brand.timeline_options || DEFAULT_BRAND.timeline_options).map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
                     </select>
                   </label>
+                </div>
+
+                <div className="form-row-2">
+                  <label className="field-label">
+                    Estimated Budget (PKR)
+                    <select
+                      className="field-input"
+                      value={form.budget_range}
+                      onChange={(e) => setForm({ ...form, budget_range: e.target.value })}
+                    >
+                      {BUDGET_OPTIONS.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {form.budget_range === 'Custom Budget' && (
+                    <label className="field-label">
+                      Enter Custom Budget (PKR) *
+                      <input
+                        className="field-input"
+                        required
+                        value={form.custom_budget}
+                        onChange={(e) => setForm({ ...form, custom_budget: e.target.value })}
+                        placeholder="e.g. PKR 75,000"
+                      />
+                    </label>
+                  )}
                 </div>
 
                 <label className="field-label">

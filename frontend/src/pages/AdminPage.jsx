@@ -51,9 +51,10 @@ export default function AdminPage() {
     tagline: '',
     description: '',
     deliverablesText: '',
-    starting_price: '$1,500+',
+    starting_price: 'PKR 25,000+',
     timeline: '2–5 Weeks',
   });
+  const [newTimelineOption, setNewTimelineOption] = useState('');
 
   // New Project form
   const [newProject, setNewProject] = useState({
@@ -243,7 +244,7 @@ export default function AdminPage() {
       tagline: '',
       description: '',
       deliverablesText: '',
-      starting_price: '$1,500+',
+      starting_price: 'PKR 25,000+',
       timeline: '2–5 Weeks',
     });
     notify('Service published live!');
@@ -612,7 +613,7 @@ export default function AdminPage() {
                 />
                 <input
                   className="field-input"
-                  placeholder="Starting Price (e.g. $2,000+)"
+                  placeholder="Starting Price (e.g. PKR 25,000+)"
                   value={newService.starting_price}
                   onChange={(e) => setNewService({ ...newService, starting_price: e.target.value })}
                 />
@@ -895,6 +896,78 @@ export default function AdminPage() {
                 />
               </label>
             </div>
+            <label className="field-label">
+              Studio Location & Service Area
+              <input
+                className="field-input"
+                value={settings.location || ''}
+                onChange={(e) => setSettings({ ...settings, location: e.target.value })}
+                placeholder="Hyderabad, Karachi • All Over Pakistan"
+              />
+            </label>
+
+            <div>
+              <div style={{ fontSize: '0.86rem', fontWeight: 600, marginBottom: 8 }}>
+                Target Timeline Options (Shown in Public Booking Form)
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                {(settings.timeline_options || ['1–2 Weeks', '2–4 Weeks', '1–2 Months', '2–4 Months', 'Flexible']).map(
+                  (opt, idx) => (
+                    <span
+                      key={idx}
+                      className="tech-tag"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px' }}
+                    >
+                      {opt}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${opt}`}
+                        onClick={() =>
+                          setSettings({
+                            ...settings,
+                            timeline_options: (settings.timeline_options || []).filter((_, i) => i !== idx),
+                          })
+                        }
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#f87171',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          padding: 0,
+                        }}
+                      >
+                        <X size={14} />
+                      </button>
+                    </span>
+                  )
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 8, maxWidth: 420 }}>
+                <input
+                  className="field-input"
+                  placeholder="Add timeline (e.g. 3–5 Days or 6 Months)"
+                  value={newTimelineOption}
+                  onChange={(e) => setNewTimelineOption(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => {
+                    const val = newTimelineOption.trim();
+                    if (!val) return;
+                    const current = settings.timeline_options || [];
+                    if (!current.includes(val)) {
+                      setSettings({ ...settings, timeline_options: [...current, val] });
+                    }
+                    setNewTimelineOption('');
+                  }}
+                >
+                  <Plus size={16} /> Add
+                </button>
+              </div>
+            </div>
+
             <button type="submit" className="btn-gold" style={{ width: 'fit-content' }}>
               Save & Sync Live
             </button>

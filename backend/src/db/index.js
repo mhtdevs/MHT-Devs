@@ -41,7 +41,7 @@ export async function seedDatabase() {
         description:
           'Custom-engineered web platforms built for speed, visual authority, and conversion. From WebGL 3D product showcases to enterprise portals with real-time dashboards.',
         deliverables: ['Custom UI/UX Architecture', 'Interactive 3D & Motion', 'SEO & Core Web Vitals 95+', 'CMS & Realtime Backend'],
-        starting_price: '$1,500+',
+        starting_price: 'PKR 25,000+',
         timeline: '2–5 Weeks',
         sort_order: 1,
       },
@@ -53,7 +53,7 @@ export async function seedDatabase() {
         description:
           'End-to-end mobile applications with offline sync, biometric security, push notifications, and seamless payment integrations for consumer and enterprise teams.',
         deliverables: ['iOS & Android Builds', 'Realtime Sync & Push', 'App Store & Play Store Launch', 'Analytics & Crash Telemetry'],
-        starting_price: '$2,800+',
+        starting_price: 'PKR 45,000+',
         timeline: '4–8 Weeks',
         sort_order: 2,
       },
@@ -65,7 +65,7 @@ export async function seedDatabase() {
         description:
           'High-trust digital storefronts featuring instant checkout, multi-currency pricing, order tracking, and a dedicated merchant command center.',
         deliverables: ['Custom Storefront UI', 'Payment Gateway Integration', 'Inventory & Order Console', 'Automated Invoices'],
-        starting_price: '$1,800+',
+        starting_price: 'PKR 30,000+',
         timeline: '3–6 Weeks',
         sort_order: 3,
       },
@@ -77,7 +77,7 @@ export async function seedDatabase() {
         description:
           'Tailored operational software with strict role-based access control, audit logs, automated reporting, and cloud database reliability.',
         deliverables: ['Role-Based Access Control', 'Supabase / SQL Architecture', 'Automated Reporting', 'Staff Training & Handover'],
-        starting_price: '$2,500+',
+        starting_price: 'PKR 50,000+',
         timeline: '4–10 Weeks',
         sort_order: 4,
       },
@@ -163,9 +163,10 @@ export async function seedDatabase() {
       hero_subheadline:
         'MHT Devs designs and engineers flagship websites, mobile apps, luxury online stores, and custom business systems — from first wireframe to scalable launch.',
       whatsapp_number: '',
-      contact_email: 'hello@mhtdevs.com',
-      location: 'Lahore & Islamabad, Pakistan • Serving Worldwide',
-      availability_status: 'Accepting Q1/Q2 Commissions',
+      contact_email: 'mhtdevs787@gmail.com',
+      location: 'Hyderabad, Karachi • All Over Pakistan',
+      availability_status: 'Accepting New Commissions',
+      timeline_options: ['1–2 Weeks', '2–4 Weeks', '1–2 Months', '2–4 Months', 'Flexible'],
     });
   }
 }
