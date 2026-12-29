@@ -246,6 +246,7 @@ const settingsSchema = z.object({
   location: z.string().trim().max(160).default(''),
   availability_status: z.string().trim().max(100).default(''),
   timeline_options: z.array(z.string().trim().min(1).max(60)).optional().default(['1–2 Weeks', '2–4 Weeks', '1–2 Months', '2–4 Months', 'Flexible']),
+  categories: z.array(z.string().trim().min(1).max(60)).optional().default(['Web Engineering', 'Mobile Studio', 'Commerce', 'Enterprise', 'Custom Software']),
 });
 
 router.get('/settings', requirePermission('settings:manage'), async (req, res) => {

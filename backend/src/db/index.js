@@ -167,6 +167,7 @@ export async function seedDatabase() {
       location: 'Hyderabad, Karachi • All Over Pakistan',
       availability_status: 'Accepting New Commissions',
       timeline_options: ['1–2 Weeks', '2–4 Weeks', '1–2 Months', '2–4 Months', 'Flexible'],
+      categories: ['Web Engineering', 'Mobile Studio', 'Commerce', 'Enterprise', 'Custom Software'],
     });
   }
 }

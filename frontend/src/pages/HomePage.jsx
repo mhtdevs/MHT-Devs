@@ -216,7 +216,7 @@ export default function HomePage() {
       <header className={`site-nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="container nav-inner">
           <a href="#top" className="brand-mark">
-            <span className="brand-emblem">M</span>
+            <img src="/logo.png" alt="MHT Devs" className="brand-logo-img" />
             <span>{brand.company_name}</span>
           </a>
 
@@ -722,8 +722,11 @@ export default function HomePage() {
 
       <footer className="site-footer">
         <div className="container footer-inner">
-          <div>
-            <strong style={{ color: 'var(--fg-ivory)' }}>{brand.company_name}</strong> — {brand.tagline}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <img src="/logo.png" alt="MHT Devs" className="brand-logo-img" style={{ width: 32, height: 32 }} />
+            <div>
+              <strong style={{ color: 'var(--fg-ivory)' }}>{brand.company_name}</strong> — {brand.tagline}
+            </div>
           </div>
           <div>{brand.location}</div>
         </div>

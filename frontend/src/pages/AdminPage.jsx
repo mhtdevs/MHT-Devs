@@ -1,6 +1,5 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
-  Shield,
   Inbox,
   Briefcase,
   FolderKanban,
@@ -11,12 +10,15 @@ import {
   LogOut,
   Plus,
   Trash2,
+  Pencil,
   ExternalLink,
   Check,
   X,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import '../styles/admin.css';
+
+const DEFAULT_CATEGORIES = ['Web Engineering', 'Mobile Studio', 'Commerce', 'Enterprise', 'Custom Software'];
 
 export default function AdminPage() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -40,6 +42,7 @@ export default function AdminPage() {
   const [projects, setProjects] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [settings, setSettings] = useState(null);
+  const settingsDirtyRef = useRef(false);
   const [staffUsers, setStaffUsers] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
 
@@ -55,17 +58,19 @@ export default function AdminPage() {
     timeline: '2–5 Weeks',
   });
   const [newTimelineOption, setNewTimelineOption] = useState('');
+  const [newCategoryOption, setNewCategoryOption] = useState('');
 
-  // New Project form
+  // New & Edit Project state
   const [newProject, setNewProject] = useState({
     title: '',
     client_name: '',
-    category: 'Web Platform',
+    category: 'Web Engineering',
     summary: '',
     techText: 'React, Node.js, PostgreSQL',
     metrics: '',
     live_url: '',
   });
+  const [editingProject, setEditingProject] = useState(null);
 
   // New Testimonial form
   const [newTestimonial, setNewTestimonial] = useState({
@@ -84,6 +89,16 @@ export default function AdminPage() {
     role: 'editor',
     permissions: [],
   });
+
+  const categoryOptions = useMemo(() => {
+    const list = settings?.categories;
+    return Array.isArray(list) && list.length > 0 ? list : DEFAULT_CATEGORIES;
+  }, [settings?.categories]);
+
+  const updateSettingField = (patch) => {
+    settingsDirtyRef.current = true;
+    setSettings((prev) => ({ ...(prev || {}), ...patch }));
+  };
 
   const notify = (msg) => {
     setToast(msg);
@@ -122,8 +137,12 @@ export default function AdminPage() {
     if (can('projects:manage')) tasks.push(apiRequest('/api/admin/projects').then((d) => setProjects(d.projects || [])));
     if (can('testimonials:manage'))
       tasks.push(apiRequest('/api/admin/testimonials').then((d) => setTestimonials(d.testimonials || [])));
-    if (can('settings:manage'))
-      tasks.push(apiRequest('/api/admin/settings').then((d) => setSettings(d.settings?.brand || null)));
+    if (can('settings:manage') && !settingsDirtyRef.current)
+      tasks.push(
+        apiRequest('/api/admin/settings').then((d) => {
+          if (!settingsDirtyRef.current) setSettings(d.settings?.brand || null);
+        })
+      );
     if (u.role === 'owner') tasks.push(apiRequest('/api/admin/users').then((d) => setStaffUsers(d.users || [])));
     if (can('audit:read')) tasks.push(apiRequest('/api/admin/audit-logs').then((d) => setAuditLogs(d.logs || [])));
 
@@ -297,6 +316,38 @@ export default function AdminPage() {
     loadAuthorizedData(user);
   };
 
+  const openEditProject = (p) => {
+    setEditingProject({
+      ...p,
+      techText: Array.isArray(p.tech_stack) ? p.tech_stack.join(', ') : '',
+    });
+  };
+
+  const saveEditedProject = async (e) => {
+    e.preventDefault();
+    if (!editingProject) return;
+    const tech_stack = editingProject.techText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    await apiRequest(`/api/admin/projects/${editingProject.id}`, {
+      method: 'PATCH',
+      body: {
+        title: editingProject.title,
+        client_name: editingProject.client_name,
+        category: editingProject.category,
+        summary: editingProject.summary,
+        tech_stack,
+        metrics: editingProject.metrics || '',
+        live_url: editingProject.live_url || '',
+        is_active: Boolean(editingProject.is_active),
+      },
+    });
+    setEditingProject(null);
+    notify('Portfolio project updated live!');
+    loadAuthorizedData(user);
+  };
+
   const deleteProject = async (id) => {
     await apiRequest(`/api/admin/projects/${id}`, { method: 'DELETE' });
     notify('Project deleted live');
@@ -319,7 +370,9 @@ export default function AdminPage() {
 
   const saveSettings = async (e) => {
     e.preventDefault();
-    await apiRequest('/api/admin/settings', { method: 'PUT', body: settings });
+    const res = await apiRequest('/api/admin/settings', { method: 'PUT', body: settings });
+    settingsDirtyRef.current = false;
+    if (res.settings?.brand) setSettings(res.settings.brand);
     notify('Brand settings synced live to website!');
   };
 
@@ -378,9 +431,7 @@ export default function AdminPage() {
       <div className="login-wrapper">
         <form className="login-card" onSubmit={handleLogin}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-            <span className="brand-emblem">
-              <Shield size={18} />
-            </span>
+            <img src="/logo.png" alt="MHT Devs" className="brand-logo-img" />
             <div>
               <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem' }}>MHT Devs Console</h1>
               <p style={{ fontSize: '0.82rem', color: 'var(--fg-muted)' }}>Restricted Executive & Staff Portal</p>
@@ -434,7 +485,7 @@ export default function AdminPage() {
       <aside className="admin-sidebar">
         <div>
           <div className="brand-mark">
-            <span className="brand-emblem">M</span>
+            <img src="/logo.png" alt="MHT Devs" className="brand-logo-img" />
             <span>MHT Admin</span>
           </div>
 
@@ -596,12 +647,17 @@ export default function AdminPage() {
                   value={newService.title}
                   onChange={(e) => setNewService({ ...newService, title: e.target.value })}
                 />
-                <input
+                <select
                   className="field-input"
-                  placeholder="Category (e.g. Enterprise)"
                   value={newService.category}
                   onChange={(e) => setNewService({ ...newService, category: e.target.value })}
-                />
+                >
+                  {categoryOptions.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="form-row-2">
                 <input
@@ -695,13 +751,17 @@ export default function AdminPage() {
                 />
               </div>
               <div className="form-row-2">
-                <input
+                <select
                   className="field-input"
-                  required
-                  placeholder="Category (e.g. FinTech Web App)"
                   value={newProject.category}
                   onChange={(e) => setNewProject({ ...newProject, category: e.target.value })}
-                />
+                >
+                  {categoryOptions.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
                 <input
                   className="field-input"
                   placeholder="Impact Metrics (e.g. +140% Conversions)"
@@ -736,7 +796,7 @@ export default function AdminPage() {
                     <th>Client</th>
                     <th>Category</th>
                     <th>Metrics</th>
-                    <th>Action</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -746,8 +806,23 @@ export default function AdminPage() {
                       <td>{p.client_name}</td>
                       <td>{p.category}</td>
                       <td>{p.metrics}</td>
-                      <td>
-                        <button type="button" className="btn-outline" style={{ padding: '6px 10px' }} onClick={() => deleteProject(p.id)}>
+                      <td style={{ display: 'flex', gap: 8 }}>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          style={{ padding: '6px 10px' }}
+                          onClick={() => openEditProject(p)}
+                          title="Edit project"
+                        >
+                          <Pencil size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          style={{ padding: '6px 10px' }}
+                          onClick={() => deleteProject(p.id)}
+                          title="Delete project"
+                        >
                           <Trash2 size={15} />
                         </button>
                       </td>
@@ -756,6 +831,125 @@ export default function AdminPage() {
                 </tbody>
               </table>
             </div>
+
+            {editingProject && (
+              <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-label="Edit Portfolio Project">
+                <form className="admin-modal-card form-grid" onSubmit={saveEditedProject}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem' }}>
+                      Edit Portfolio Project
+                    </h2>
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      style={{ padding: '6px 10px' }}
+                      onClick={() => setEditingProject(null)}
+                      aria-label="Close modal"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+
+                  <div className="form-row-2">
+                    <label className="field-label">
+                      Project Title *
+                      <input
+                        className="field-input"
+                        required
+                        value={editingProject.title}
+                        onChange={(e) => setEditingProject({ ...editingProject, title: e.target.value })}
+                      />
+                    </label>
+                    <label className="field-label">
+                      Client Name *
+                      <input
+                        className="field-input"
+                        required
+                        value={editingProject.client_name}
+                        onChange={(e) => setEditingProject({ ...editingProject, client_name: e.target.value })}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="form-row-2">
+                    <label className="field-label">
+                      Category
+                      <select
+                        className="field-input"
+                        value={editingProject.category}
+                        onChange={(e) => setEditingProject({ ...editingProject, category: e.target.value })}
+                      >
+                        {!categoryOptions.includes(editingProject.category) && editingProject.category && (
+                          <option value={editingProject.category}>{editingProject.category}</option>
+                        )}
+                        {categoryOptions.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="field-label">
+                      Impact Metrics
+                      <input
+                        className="field-input"
+                        value={editingProject.metrics || ''}
+                        onChange={(e) => setEditingProject({ ...editingProject, metrics: e.target.value })}
+                      />
+                    </label>
+                  </div>
+
+                  <label className="field-label">
+                    Project Summary *
+                    <textarea
+                      className="field-input"
+                      rows={3}
+                      required
+                      value={editingProject.summary}
+                      onChange={(e) => setEditingProject({ ...editingProject, summary: e.target.value })}
+                    />
+                  </label>
+
+                  <div className="form-row-2">
+                    <label className="field-label">
+                      Tech Stack (comma-separated)
+                      <input
+                        className="field-input"
+                        value={editingProject.techText}
+                        onChange={(e) => setEditingProject({ ...editingProject, techText: e.target.value })}
+                      />
+                    </label>
+                    <label className="field-label">
+                      Live URL (optional)
+                      <input
+                        className="field-input"
+                        value={editingProject.live_url || ''}
+                        onChange={(e) => setEditingProject({ ...editingProject, live_url: e.target.value })}
+                        placeholder="https://..."
+                      />
+                    </label>
+                  </div>
+
+                  <label className="perm-check" style={{ width: 'fit-content' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editingProject.is_active)}
+                      onChange={(e) => setEditingProject({ ...editingProject, is_active: e.target.checked })}
+                    />
+                    <span>Visible on public website</span>
+                  </label>
+
+                  <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 6 }}>
+                    <button type="button" className="btn-outline" onClick={() => setEditingProject(null)}>
+                      Cancel
+                    </button>
+                    <button type="submit" className="btn-gold">
+                      Save & Sync Live
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
           </>
         )}
 
@@ -841,7 +1035,7 @@ export default function AdminPage() {
                 <input
                   className="field-input"
                   value={settings.company_name || ''}
-                  onChange={(e) => setSettings({ ...settings, company_name: e.target.value })}
+                  onChange={(e) => updateSettingField({ company_name: e.target.value })}
                 />
               </label>
               <label className="field-label">
@@ -849,7 +1043,7 @@ export default function AdminPage() {
                 <input
                   className="field-input"
                   value={settings.availability_status || ''}
-                  onChange={(e) => setSettings({ ...settings, availability_status: e.target.value })}
+                  onChange={(e) => updateSettingField({ availability_status: e.target.value })}
                 />
               </label>
             </div>
@@ -858,7 +1052,7 @@ export default function AdminPage() {
               <input
                 className="field-input"
                 value={settings.hero_eyebrow || ''}
-                onChange={(e) => setSettings({ ...settings, hero_eyebrow: e.target.value })}
+                onChange={(e) => updateSettingField({ hero_eyebrow: e.target.value })}
               />
             </label>
             <label className="field-label">
@@ -866,7 +1060,7 @@ export default function AdminPage() {
               <input
                 className="field-input"
                 value={settings.hero_headline || ''}
-                onChange={(e) => setSettings({ ...settings, hero_headline: e.target.value })}
+                onChange={(e) => updateSettingField({ hero_headline: e.target.value })}
               />
             </label>
             <label className="field-label">
@@ -875,7 +1069,7 @@ export default function AdminPage() {
                 className="field-input"
                 rows={3}
                 value={settings.hero_subheadline || ''}
-                onChange={(e) => setSettings({ ...settings, hero_subheadline: e.target.value })}
+                onChange={(e) => updateSettingField({ hero_subheadline: e.target.value })}
               />
             </label>
             <div className="form-row-2">
@@ -884,7 +1078,7 @@ export default function AdminPage() {
                 <input
                   className="field-input"
                   value={settings.whatsapp_number || ''}
-                  onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
+                  onChange={(e) => updateSettingField({ whatsapp_number: e.target.value })}
                 />
               </label>
               <label className="field-label">
@@ -892,7 +1086,7 @@ export default function AdminPage() {
                 <input
                   className="field-input"
                   value={settings.contact_email || ''}
-                  onChange={(e) => setSettings({ ...settings, contact_email: e.target.value })}
+                  onChange={(e) => updateSettingField({ contact_email: e.target.value })}
                 />
               </label>
             </div>
@@ -901,10 +1095,68 @@ export default function AdminPage() {
               <input
                 className="field-input"
                 value={settings.location || ''}
-                onChange={(e) => setSettings({ ...settings, location: e.target.value })}
+                onChange={(e) => updateSettingField({ location: e.target.value })}
                 placeholder="Hyderabad, Karachi • All Over Pakistan"
               />
             </label>
+
+            <div>
+              <div style={{ fontSize: '0.86rem', fontWeight: 600, marginBottom: 8 }}>
+                Categories (Used in Services & Portfolio Dropdowns)
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                {categoryOptions.map((cat, idx) => (
+                  <span
+                    key={idx}
+                    className="tech-tag"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px' }}
+                  >
+                    {cat}
+                    <button
+                      type="button"
+                      aria-label={`Remove ${cat}`}
+                      onClick={() =>
+                        updateSettingField({
+                          categories: categoryOptions.filter((_, i) => i !== idx),
+                        })
+                      }
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#f87171',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        padding: 0,
+                      }}
+                    >
+                      <X size={14} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: 8, maxWidth: 420 }}>
+                <input
+                  className="field-input"
+                  placeholder="Add category (e.g. AI & Automation)"
+                  value={newCategoryOption}
+                  onChange={(e) => setNewCategoryOption(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => {
+                    const val = newCategoryOption.trim();
+                    if (!val) return;
+                    if (!categoryOptions.includes(val)) {
+                      updateSettingField({ categories: [...categoryOptions, val] });
+                    }
+                    setNewCategoryOption('');
+                  }}
+                >
+                  <Plus size={16} /> Add
+                </button>
+              </div>
+            </div>
 
             <div>
               <div style={{ fontSize: '0.86rem', fontWeight: 600, marginBottom: 8 }}>
@@ -923,8 +1175,7 @@ export default function AdminPage() {
                         type="button"
                         aria-label={`Remove ${opt}`}
                         onClick={() =>
-                          setSettings({
-                            ...settings,
+                          updateSettingField({
                             timeline_options: (settings.timeline_options || []).filter((_, i) => i !== idx),
                           })
                         }
@@ -958,7 +1209,7 @@ export default function AdminPage() {
                     if (!val) return;
                     const current = settings.timeline_options || [];
                     if (!current.includes(val)) {
-                      setSettings({ ...settings, timeline_options: [...current, val] });
+                      updateSettingField({ timeline_options: [...current, val] });
                     }
                     setNewTimelineOption('');
                   }}
