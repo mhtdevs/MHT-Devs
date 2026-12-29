@@ -1,0 +1,16 @@
+{
+  "name": "MHT Devs — Bespoke Software Engineering Studio",
+  "short_name": "MHT Devs",
+  "description": "Flagship websites, mobile apps, online stores, and custom business systems in Hyderabad, Karachi & All Over Pakistan.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07080d",
+  "theme_color": "#d4af37",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

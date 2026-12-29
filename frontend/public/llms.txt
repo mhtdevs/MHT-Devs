@@ -1,0 +1,23 @@
+# MHT Devs — Bespoke Software Engineering Studio
+
+> MHT Devs is a full-service software house based in Hyderabad & Karachi, serving clients across All Over Pakistan and worldwide. We design and engineer flagship 3D websites, iOS & Android mobile apps, luxury e-commerce stores, and custom business systems (POS, CRM, ERP) with real-time cloud SQL databases and strict security.
+
+## Core Capabilities & Pricing (PKR)
+- **Flagship Websites & 3D Web**: Custom luxury company websites, SaaS portals, interactive 3D WebGL experiences, SEO/AEO optimization. Starting from PKR 25,000+ (2–5 Weeks).
+- **iOS & Android Mobile Apps**: Cross-platform native-grade mobile applications with offline sync, push notifications, and App Store / Play Store launch. Starting from PKR 45,000+ (4–8 Weeks).
+- **Luxury Online Stores**: Custom e-commerce storefronts with payment gateway integration, inventory management, and automated invoicing. Starting from PKR 30,000+ (3–6 Weeks).
+- **Custom Business Systems & ERP**: Tailored POS, CRM, booking engines, and role-based admin dashboards backed by PostgreSQL / Supabase SQL. Starting from PKR 50,000+ (4–10 Weeks).
+
+## Locations & Service Area
+- **Studios**: Hyderabad & Karachi, Sindh, Pakistan
+- **Service Area**: All Over Pakistan (Hyderabad, Karachi, Lahore, Islamabad) & International Remote Clients
+
+## Engineering Process
+1. **Discovery & Scope**: Fixed quote, scope, and timeline agreed upfront.
+2. **Luxury UI & Prototype**: Client reviews and approves interactive screens before coding begins.
+3. **Sprint Engineering**: Weekly staging previews with hardened backend APIs and real-time SQL sync.
+4. **Hardened Launch**: Security audit, SSL deployment, and full handover.
+
+## Contact
+- **Email**: mhtdevs787@gmail.com
+- **GitHub**: https://github.com/mhtdevs/MHT-Devs

@@ -224,7 +224,7 @@ export default function HomePage() {
             <a href="#services">Services</a>
             <a href="#work">Selected Work</a>
             <a href="#process">Process</a>
-            <a href="#support">After-Launch</a>
+            <a href="#faq">FAQ</a>
             <a href="#book">Start Project</a>
           </nav>
 
@@ -529,6 +529,59 @@ export default function HomePage() {
             </div>
           </section>
         )}
+
+        {/* AEO & GEO FAQ SECTION */}
+        <section id="faq" className="section-pad">
+          <div className="container">
+            <div className="section-header reveal">
+              <p className="section-kicker">06 / Answers</p>
+              <h2 className="section-title">Frequently Asked Questions</h2>
+              <p className="section-desc">
+                Clear answers on pricing in PKR, project timelines, Hyderabad &amp; Karachi studio support,
+                and engineering standards.
+              </p>
+            </div>
+
+            <div className="cards-grid-2">
+              {[
+                {
+                  q: 'What services does MHT Devs offer?',
+                  a: 'MHT Devs designs and engineers flagship 3D websites, iOS & Android mobile applications, luxury e-commerce stores, and custom business systems (POS, CRM, ERP) with real-time SQL databases.',
+                },
+                {
+                  q: 'How much does a website or app cost in Pakistan (PKR)?',
+                  a: 'We offer transparent PKR packages starting from PKR 5,000–10,000 for starter scopes, PKR 25,000+ for flagship websites, PKR 30,000+ for online stores, and PKR 45,000+ for mobile apps — plus a Custom Budget option.',
+                },
+                {
+                  q: 'Where is MHT Devs located and do you serve all of Pakistan?',
+                  a: 'Our studios are based in Hyderabad & Karachi, and we serve businesses across All Over Pakistan (including Lahore & Islamabad) as well as international clients.',
+                },
+                {
+                  q: 'How do you ensure security and real-time performance?',
+                  a: 'Every system is built with strict role-based access control (RBAC), encrypted httpOnly sessions, parameterized SQL / Supabase Row-Level Security, and real-time live data sync without page refreshes.',
+                },
+              ].map((item, idx) => (
+                <details key={idx} className="luxury-card reveal" open={idx === 0}>
+                  <summary
+                    style={{
+                      cursor: 'pointer',
+                      fontFamily: 'var(--font-display)',
+                      fontWeight: 700,
+                      fontSize: '1.08rem',
+                      color: 'var(--fg-ivory)',
+                      listStyle: 'none',
+                    }}
+                  >
+                    {item.q}
+                  </summary>
+                  <p className="card-text" style={{ marginTop: 12, marginBottom: 0 }}>
+                    {item.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* BOOKING CONCIERGE */}
         <section id="book" className="section-pad">

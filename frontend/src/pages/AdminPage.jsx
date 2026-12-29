@@ -149,6 +149,19 @@ export default function AdminPage() {
     await Promise.allSettled(tasks);
   }, []);
 
+  // Prevent search engines from indexing /admin
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'MHT Devs Console — Restricted Admin';
+    let metaRobots = document.querySelector('meta[name="robots"]');
+    const prevContent = metaRobots?.getAttribute('content') || '';
+    if (metaRobots) metaRobots.setAttribute('content', 'noindex, nofollow');
+    return () => {
+      document.title = prevTitle;
+      if (metaRobots && prevContent) metaRobots.setAttribute('content', prevContent);
+    };
+  }, []);
+
   // Check existing cookie session on mount
   useEffect(() => {
     apiRequest('/api/auth/me')
