@@ -72,6 +72,21 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, database: db.mode, vercel: Boolean(process.env.VERCEL), timestamp: new Date().toISOString() });
 });
 
+// Dynamic Google Search Console HTML file verification (set GOOGLE_SITE_VERIFICATION in Vercel env)
+app.get(/^\/(google[a-zA-Z0-9]+\.html)$/, (req, res) => {
+  const requested = req.params[0];
+  const configured = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+  if (!configured) {
+    return res.status(404).send('Not configured');
+  }
+  const expectedFile = configured.endsWith('.html') ? configured : `${configured}.html`;
+  if (requested !== expectedFile) {
+    return res.status(404).send('Not found');
+  }
+  res.type('text/plain');
+  return res.send(`google-site-verification: ${expectedFile}`);
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/admin', adminRoutes);

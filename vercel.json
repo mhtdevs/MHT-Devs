@@ -8,6 +8,10 @@
       "destination": "/api/index.js"
     },
     {
+      "source": "/(google[a-zA-Z0-9]+\\.html)",
+      "destination": "/api/index.js"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
