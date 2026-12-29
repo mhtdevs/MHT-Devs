@@ -19,5 +19,5 @@
 4. **Hardened Launch**: Security audit, SSL deployment, and full handover.
 
 ## Contact
-- **Email**: mhtdevs787@gmail.com
+- **Email**: mhtdevs786@gmail.com
 - **GitHub**: https://github.com/mhtdevs/MHT-Devs

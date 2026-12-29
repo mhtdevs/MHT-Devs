@@ -163,7 +163,7 @@ export async function seedDatabase() {
       hero_subheadline:
         'MHT Devs designs and engineers flagship websites, mobile apps, luxury online stores, and custom business systems — from first wireframe to scalable launch.',
       whatsapp_number: '',
-      contact_email: 'mhtdevs787@gmail.com',
+      contact_email: 'mhtdevs786@gmail.com',
       location: 'Hyderabad, Karachi • All Over Pakistan',
       availability_status: 'Accepting New Commissions',
       timeline_options: ['1–2 Weeks', '2–4 Weeks', '1–2 Months', '2–4 Months', 'Flexible'],
